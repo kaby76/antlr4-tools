@@ -54,13 +54,17 @@ def antlr4_jar(version):
 def download_antlr4(jar, version):
     s = None
     try:
-        with urlopen(f"https://repo1.maven.org/maven2/org/antlr/antlr4/{version}/antlr4-{version}-complete.jar",
+        with urlopen(f"https://github.com/antlr/website-antlr4/raw/refs/heads/gh-pages/download/antlr-{version}-complete.jar",
                      timeout=60) as response:
-            print(f"Downloading antlr4-{version}-complete.jar")
+            print(f"Downloading antlr-{version}-complete.jar")
             os.makedirs(os.path.join(mvn_repo, version), exist_ok=True)
             s = response.read()
-    except (error.URLError, error.HTTPError, TimeoutError):
-        print(f"Could not find antlr4-{version}-complete.jar at maven.org")
+    except (error.URLError):
+        print(f"URLError on get antlr-{version}-complete.jar")
+    except (error.HTTPError):
+        print(f"HTTPError on get antlr-{version}-complete.jar")
+    except (TimeoutError):
+        print(f"TimeoutError on get antlr-{version}-complete.jar")
 
     if s is None:
         return None
@@ -133,7 +137,6 @@ def run_cli(entrypoint):
     initialize_paths()
     args, version = process_args()
     jar, java = install_jre_and_antlr(version)
-
     cp = subprocess.run([java, '-cp', jar, entrypoint] + args)
     sys.exit(cp.returncode)
 
@@ -149,4 +152,4 @@ def interp():
 
 
 if __name__ == '__main__':
-    interp()
+    tool()
